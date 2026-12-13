@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escrever – Luneta</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head>
+<body>
+<form class="novo" id="f">
+  <h1>Nova publicação</h1>
+  <label>Título<input name="titulo" required minlength="5" maxlength="120"></label>
+  <label>Resumo (aparece na lista)<input name="resumo" required minlength="10" maxlength="200"></label>
+  <label>Categoria<select name="categoria"><option>Tutoriais</option><option>Dicas</option><option>Notícias</option><option>Artigos</option></select></label>
+  <label>Autor<input name="autor" required minlength="2" maxlength="60"></label>
+  <label>Conteúdo (deixe uma linha em branco entre parágrafos)<textarea name="conteudo" required minlength="50"></textarea></label>
+  <label>Senha do autor<input type="password" name="senha" required autocomplete="current-password"></label>
+  <div id="aviso" role="alert"></div>
+  <button class="btn" id="enviar" type="submit">Publicar</button>
+</form>
+<script src="/common.js"></script>
+<script>
+layout('novo');
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const av = document.getElementById('aviso'), bt = document.getElementById('enviar');
+  const d = Object.fromEntries(new FormData(e.target));
+  const senha = d.senha; delete d.senha;
+  bt.disabled = true; bt.textContent = 'Publicando...'; av.className = '';
+  try {
+    const r = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': senha }, body: JSON.stringify(d) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erro || 'Erro ao publicar.');
+    av.textContent = 'Publicado! Redirecionando...'; av.className = 'ok';
+    setTimeout(() => location.href = '/post.html?id=' + j.id, 900);
+  } catch (err) { av.textContent = err.message; av.className = 'erro'; bt.disabled = false; bt.textContent = 'Publicar'; }
+});
+</script></body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luneta – publicação</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head>
+<body>
+<article class="leitura" id="art"><p class="msg">Carregando...</p></article>
+<script src="/common.js"></script>
+<script>
+layout('home');
+(async () => {
+  const art = document.getElementById('art');
+  const id = new URLSearchParams(location.search).get('id');
+  try {
+    const r = await fetch('/api/posts/' + encodeURIComponent(id));
+    if (!r.ok) throw 0;
+    const p = await r.json();
+    document.title = p.titulo + ' – Luneta';
+    art.innerHTML = `<a class="voltar" href="/">← Todas as publicações</a><span class="tag" style="display:block;margin-top:18px">✦ ${esc(p.categoria)}</span>
+      <h1>${esc(p.titulo)}</h1><p class="lead">${esc(p.resumo)}</p><p class="tag">${esc(p.autor)} · ${dataBR(p.criado_em)}</p><hr style="border:0;border-top:1px solid var(--linha);margin:20px 0">
+      <div class="corpo">${esc(p.conteudo)}</div>`;
+  } catch { art.innerHTML = '<p class="vazio">Publicação não encontrada. <a href="/">Voltar ao início</a></p>'; }
+})();
+</script></body></html>

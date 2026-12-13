@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luneta – astronomia para iniciantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head>
+<body>
+<section class="hero"><div class="wrap">
+  <div><h1>O céu inteiro cabe em uma noite limpa.</h1>
+  <p>Tutoriais, dicas e notícias de astronomia amadora, escritos por quem observa com binóculo, caderno e paciência.</p></div>
+  <svg viewBox="0 0 300 300" role="img" aria-label="Constelação do Cruzeiro do Sul">
+    <g stroke="#E8A317" stroke-width="1.5" stroke-dasharray="4 5" fill="none"><path d="M150 40 L150 250 M60 130 L240 150"/></g>
+    <g fill="#fff"><circle cx="150" cy="40" r="7"/><circle cx="150" cy="250" r="9"/><circle cx="60" cy="130" r="6"/><circle cx="240" cy="150" r="6"/><circle cx="185" cy="205" r="4"/></g>
+    <g fill="#B9C5DA" font-size="11" font-family="sans-serif"><text x="162" y="44">Gacrux</text><text x="162" y="268">Acrux</text><text x="14" y="120">Mimosa</text><text x="200" y="168">Rubídea</text></g>
+  </svg>
+</div></section>
+<main class="wrap">
+  <div class="filtros" id="filtros">
+    <input class="busca" id="busca" type="search" placeholder="Buscar publicações..." aria-label="Buscar">
+    <button class="on" data-c="">Todas</button><button data-c="Tutoriais">Tutoriais</button><button data-c="Dicas">Dicas</button><button data-c="Notícias">Notícias</button><button data-c="Artigos">Artigos</button>
+  </div>
+  <div class="lista" id="lista"><p class="msg">Carregando publicações...</p></div>
+</main>
+<script src="/common.js"></script>
+<script>
+layout('home');
+let cat = '', t;
+async function carregar() {
+  const lista = document.getElementById('lista');
+  const q = document.getElementById('busca').value.trim();
+  try {
+    const r = await fetch('/api/posts?categoria=' + encodeURIComponent(cat) + '&q=' + encodeURIComponent(q));
+    const posts = await r.json();
+    lista.innerHTML = posts.length ? posts.map(p => `<a class="post" data-c="${esc(p.categoria)}" href="/post.html?id=${p.id}">
+      <span class="tag">✦ ${esc(p.categoria)}</span><h2>${esc(p.titulo)}</h2><p>${esc(p.resumo)}</p>
+      <span class="meta">${esc(p.autor)} · ${dataBR(p.criado_em)}</span></a>`).join('') : '<p class="vazio">Nenhuma publicação encontrada.</p>';
+  } catch { lista.innerHTML = '<p class="vazio">Não foi possível carregar as publicações.</p>'; }
+}
+document.getElementById('filtros').addEventListener('click', e => {
+  if (e.target.matches('button')) { cat = e.target.dataset.c; document.querySelectorAll('.filtros button').forEach(b => b.classList.toggle('on', b === e.target)); carregar(); }
+});
+document.getElementById('busca').addEventListener('input', () => { clearTimeout(t); t = setTimeout(carregar, 250); });
+carregar();
+</script></body></html>
